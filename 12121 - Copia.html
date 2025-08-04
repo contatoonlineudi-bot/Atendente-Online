@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atendente Virtual - Online Marketing Digital</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .chat-header h2 {
+            margin-bottom: 5px;
+            font-size: 1.3em;
+        }
+
+        .chat-header p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f5f5f5;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .bot-message {
+            background: white;
+            padding: 15px;
+            border-radius: 15px 15px 15px 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            max-width: 85%;
+        }
+
+        .user-message {
+            background: #25D366;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 15px 15px 5px 15px;
+            margin-left: auto;
+            max-width: 85%;
+            text-align: right;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .option-btn {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 12px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover {
+            background: #128C7E;
+            transform: translateY(-1px);
+        }
+
+        .whatsapp-btn {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-btn:hover {
+            background: #128C7E;
+            transform: scale(1.05);
+        }
+
+        .typing {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 2px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #666;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .restart-btn {
+            background: #666;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            margin: 10px auto;
+            display: block;
+        }
+
+        .restart-btn:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h2>🤖 Atendente Virtual</h2>
+            <p>Sua Revenda - Sempre pronto para ajudar!</p>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <!-- Mensagens aparecerão aqui -->
+        </div>
+        
+        <button class="restart-btn" onclick="restartChat()">🔄 Reiniciar Conversa</button>
+    </div>
+
+    <script>
+        // Configurações - EDITE AQUI SEUS DADOS
+        const CONFIG = {
+            nomeEmpresa: "Online Marketing Digital",
+            whatsapp: "5534991787425", // Coloque seu número com código do país e DDD
+            horarioFuncionamento: "Segunda a Sexta: 8h às 18h",
+            
+            // EDITE SEUS SERVIÇOS E PREÇOS AQUI
+            servicos: [
+                { nome: "Consultoria Empresarial", preco: "R$ 500,00", prazo: "2-3 dias úteis" },
+                { nome: "Design Gráfico", preco: "R$ 150,00", prazo: "1-2 dias úteis" },
+                { nome: "Marketing Digital", preco: "R$ 800,00/mês", prazo: "Início imediato" },
+                { nome: "Desenvolvimento Web", preco: "A partir de R$ 1.200,00", prazo: "5-10 dias úteis" }
+            ],
+            
+            produtos: [
+                { nome: "Pacote Básico", preco: "R$ 299,00", prazo: "Entrega imediata" },
+                { nome: "Pacote Premium", preco: "R$ 599,00", prazo: "24h após confirmação" },
+                { nome: "Pacote Empresarial", preco: "R$ 999,00", prazo: "2-3 dias úteis" }
+            ]
+        };
+
+        let chatStep = 'inicio';
+        let userName = '';
+
+        function addMessage(message, isUser = false, hasOptions = false, options = []) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message';
+            
+            if (isUser) {
+                messageDiv.innerHTML = `<div class="user-message">${message}</div>`;
+            } else {
+                let optionsHtml = '';
+                if (hasOptions && options.length > 0) {
+                    optionsHtml = '<div class="options">';
+                    options.forEach(option => {
+                        optionsHtml += `<button class="option-btn" onclick="handleOptionClick('${option.value}')">${option.text}</button>`;
+                    });
+                    optionsHtml += '</div>';
+                }
+                
+                messageDiv.innerHTML = `<div class="bot-message">${message}${optionsHtml}</div>`;
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTyping() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message';
+            typingDiv.id = 'typing';
+            typingDiv.innerHTML = `
+                <div class="bot-message typing">
+                    Digitando
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function removeTyping() {
+            const typing = document.getElementById('typing');
+            if (typing) typing.remove();
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function addMessageWithDelay(message, isUser = false, hasOptions = false, options = []) {
+            if (!isUser) {
+                showTyping();
+                await delay(1500);
+                removeTyping();
+            }
+            addMessage(message, isUser, hasOptions, options);
+        }
+
+        function handleOptionClick(value) {
+            // Remove todos os botões de opção
+            document.querySelectorAll('.option-btn').forEach(btn => btn.style.display = 'none');
+            
+            switch(value) {
+                case 'saudacao':
+                    addMessage("Olá! 👋", true);
+                    setTimeout(() => iniciarConversa(), 500);
+                    break;
+                case 'servicos':
+                    addMessage("Quero conhecer os serviços", true);
+                    setTimeout(() => mostrarServicos(), 500);
+                    break;
+                case 'produtos':
+                    addMessage("Quero ver os produtos", true);
+                    setTimeout(() => mostrarProdutos(), 500);
+                    break;
+                case 'valores':
+                    addMessage("Quero saber sobre valores", true);
+                    setTimeout(() => mostrarValores(), 500);
+                    break;
+                case 'prazos':
+                    addMessage("Quais são os prazos?", true);
+                    setTimeout(() => mostrarPrazos(), 500);
+                    break;
+                case 'contato':
+                    addMessage("Quero falar com um atendente", true);
+                    setTimeout(() => direcionarWhatsApp(), 500);
+                    break;
+                case 'mais_info':
+                    addMessage("Preciso de mais informações", true);
+                    setTimeout(() => direcionarWhatsApp(), 500);
+                    break;
+            }
+        }
+
+        async function iniciarConversa() {
+            const agora = new Date().getHours();
+            let saudacao = '';
+            
+            if (agora >= 5 && agora < 12) {
+                saudacao = 'Bom dia! ☀️';
+            } else if (agora >= 12 && agora < 18) {
+                saudacao = 'Boa tarde! 🌤️';
+            } else {
+                saudacao = 'Boa noite! 🌙';
+            }
+
+            await addMessageWithDelay(`${saudacao} Seja muito bem-vindo(a) à ${CONFIG.nomeEmpresa}! 😊`);
+            await addMessageWithDelay("Eu sou seu atendente virtual e estou aqui para ajudar você da melhor forma possível! 🤖✨");
+            await addMessageWithDelay("Como posso te ajudar hoje?", false, true, [
+                { text: "🛍️ Ver Produtos", value: "produtos" },
+                { text: "⚙️ Conhecer Serviços", value: "servicos" },
+                { text: "💰 Consultar Valores", value: "valores" },
+                { text: "⏰ Saber Prazos", value: "prazos" },
+                { text: "📞 Falar com Atendente", value: "contato" }
+            ]);
+        }
+
+        async function mostrarServicos() {
+            await addMessageWithDelay("Ótima escolha! Aqui estão nossos principais serviços: 📋");
+            
+            let servicosTexto = "";
+            CONFIG.servicos.forEach((servico, index) => {
+                servicosTexto += `\n${index + 1}. ${servico.nome}\n💰 ${servico.preco}\n⏰ ${servico.prazo}\n`;
+            });
+            
+            await addMessageWithDelay(`Nossos serviços: ${servicosTexto}`);
+            await addMessageWithDelay("Gostaria de mais informações sobre algum serviço específico?", false, true, [
+                { text: "💰 Ver todos os valores", value: "valores" },
+                { text: "📞 Falar com especialista", value: "mais_info" },
+                { text: "🏠 Voltar ao menu", value: "saudacao" }
+            ]);
+        }
+
+        async function mostrarProdutos() {
+            await addMessageWithDelay("Perfeito! Veja nossos produtos disponíveis: 🛍️");
+            
+            let produtosTexto = "";
+            CONFIG.produtos.forEach((produto, index) => {
+                produtosTexte += `\n${index + 1}. ${produto.nome}\n💰 ${produto.preco}\n📦 ${produto.prazo}\n`;
+            });
+            
+            await addMessageWithDelay(`Nossos produtos: ${produtosTexto}`);
+            await addMessageWithDelay("Interessado em algum produto?", false, true, [
+                { text: "💰 Consultar preços", value: "valores" },
+                { text: "📞 Fazer pedido", value: "mais_info" },
+                { text: "🏠 Voltar ao menu", value: "saudacao" }
+            ]);
+        }
+
+        async function mostrarValores() {
+            await addMessageWithDelay("💰 Aqui estão nossos valores atuais:");
+            
+            await addMessageWithDelay("📦 PRODUTOS:");
+            CONFIG.produtos.forEach(produto => {
+                addMessage(`• ${produto.nome}: ${produto.preco}`);
+            });
+            
+            await addMessageWithDelay("⚙️ SERVIÇOS:");
+            CONFIG.servicos.forEach(servico => {
+                addMessage(`• ${servico.nome}: ${servico.preco}`);
+            });
+            
+            await addMessageWithDelay("✨ Temos condições especiais e descontos para pacotes! Quer saber mais?", false, true, [
+                { text: "⏰ Ver prazos", value: "prazos" },
+                { text: "💬 Negociar desconto", value: "mais_info" },
+                { text: "🏠 Voltar ao menu", value: "saudacao" }
+            ]);
+        }
+
+        async function mostrarPrazos() {
+            await addMessageWithDelay("⏰ Nossos prazos de entrega:");
+            
+            await addMessageWithDelay("📦 PRODUTOS:");
+            CONFIG.produtos.forEach(produto => {
+                addMessage(`• ${produto.nome}: ${produto.prazo}`);
+            });
+            
+            await addMessageWithDelay("⚙️ SERVIÇOS:");
+            CONFIG.servicos.forEach(servico => {
+                addMessage(`• ${servico.nome}: ${servico.prazo}`);
+            });
+            
+            await addMessageWithDelay(`🕐 Horário de funcionamento: ${CONFIG.horarioFuncionamento}`);
+            await addMessageWithDelay("Precisa de algo mais urgente? Podemos verificar a disponibilidade!", false, true, [
+                { text: "🚀 Consultar urgência", value: "mais_info" },
+                { text: "💰 Ver valores", value: "valores" },
+                { text: "🏠 Voltar ao menu", value: "saudacao" }
+            ]);
+        }
+
+        async function direcionarWhatsApp() {
+            await addMessageWithDelay("Perfeito! Vou te conectar com um de nossos especialistas! 👨‍💼👩‍💼");
+            await addMessageWithDelay("Clique no botão abaixo para continuar a conversa no WhatsApp:");
+            
+            const messagesContainer = document.getElementById('chatMessages');
+            const whatsappDiv = document.createElement('div');
+            whatsappDiv.className = 'message';
+            whatsappDiv.innerHTML = `
+                <div class="bot-message">
+                    <button class="whatsapp-btn" onclick="abrirWhatsApp()">
+                        📱 Continuar no WhatsApp
+                    </button>
+                </div>
+            `;
+            messagesContainer.appendChild(whatsappDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function abrirWhatsApp() {
+            const mensagem = encodeURIComponent("Olá! Vim através do atendente virtual do site e gostaria de mais informações sobre os produtos/serviços.");
+            const url = `https://wa.me/${CONFIG.whatsapp}?text=${mensagem}`;
+            window.open(url, '_blank');
+        }
+
+        function restartChat() {
+            document.getElementById('chatMessages').innerHTML = '';
+            chatStep = 'inicio';
+            setTimeout(iniciarBoasVindas, 500);
+        }
+
+        async function iniciarBoasVindas() {
+            await addMessageWithDelay("👋 Olá! Bem-vindo(a)!");
+            await addMessageWithDelay("Para começarmos, clique em uma das opções abaixo:", false, true, [
+                { text: "🎉 Iniciar Atendimento", value: "saudacao" }
+            ]);
+        }
+
+        // Iniciar o chat quando a página carregar
+        window.onload = function() {
+            setTimeout(iniciarBoasVindas, 1000);
+        };
+    </script>
+</body>
+</html>
